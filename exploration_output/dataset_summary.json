@@ -1,0 +1,112 @@
+{
+  "dataset_name": "Tree Nuts Image Classification",
+  "dataset_root": "D:\\DL WORKING PROJECT\\Tree Nuts Image Classification",
+  "total_images_found": 1263,
+  "total_readable_images": 1263,
+  "total_unreadable_images": 0,
+  "number_of_classes": 10,
+  "class_names": [
+    "almonds",
+    "brazil nuts",
+    "cashews",
+    "coconut",
+    "hazelnuts",
+    "macadamia",
+    "pecans",
+    "pine nuts",
+    "pistachios",
+    "walnuts"
+  ],
+  "splits": {
+    "test": {
+      "folder": "D:\\DL WORKING PROJECT\\Tree Nuts Image Classification\\test",
+      "image_count_found": 50,
+      "readable_image_count": 50,
+      "unreadable_image_count": 0,
+      "class_count": 10,
+      "class_counts": {
+        "almonds": 5,
+        "brazil nuts": 5,
+        "cashews": 5,
+        "coconut": 5,
+        "hazelnuts": 5,
+        "macadamia": 5,
+        "pecans": 5,
+        "pine nuts": 5,
+        "pistachios": 5,
+        "walnuts": 5
+      }
+    },
+    "train": {
+      "folder": "D:\\DL WORKING PROJECT\\Tree Nuts Image Classification\\train",
+      "image_count_found": 1163,
+      "readable_image_count": 1163,
+      "unreadable_image_count": 0,
+      "class_count": 10,
+      "class_counts": {
+        "almonds": 109,
+        "brazil nuts": 138,
+        "cashews": 136,
+        "coconut": 94,
+        "hazelnuts": 120,
+        "macadamia": 101,
+        "pecans": 161,
+        "pine nuts": 98,
+        "pistachios": 110,
+        "walnuts": 96
+      }
+    },
+    "valid": {
+      "folder": "D:\\DL WORKING PROJECT\\Tree Nuts Image Classification\\valid",
+      "image_count_found": 50,
+      "readable_image_count": 50,
+      "unreadable_image_count": 0,
+      "class_count": 10,
+      "class_counts": {
+        "almonds": 5,
+        "brazil nuts": 5,
+        "cashews": 5,
+        "coconut": 5,
+        "hazelnuts": 5,
+        "macadamia": 5,
+        "pecans": 5,
+        "pine nuts": 5,
+        "pistachios": 5,
+        "walnuts": 5
+      }
+    }
+  },
+  "image_properties": {
+    "median_width": 224.0,
+    "median_height": 224.0,
+    "unique_dimensions_count": 1,
+    "most_common_dimensions": [
+      {
+        "width": 224,
+        "height": 224,
+        "count": 1263
+      }
+    ],
+    "color_modes": {
+      "RGB": 1263
+    },
+    "formats": {
+      "JPEG": 1263
+    }
+  },
+  "class_balance": {
+    "largest_class": "pecans",
+    "largest_class_count": 171,
+    "smallest_class": "coconut",
+    "smallest_class_count": 104,
+    "largest_to_smallest_ratio": 1.644
+  },
+  "generated_files": [
+    "dataset_summary.json",
+    "image_metadata.csv",
+    "dataset_structure.txt",
+    "sample_images.png",
+    "class_distribution_<split>.png",
+    "unreadable_images.csv (only if errors exist)"
+  ]
+}
