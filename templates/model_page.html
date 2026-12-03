@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}{{ model_info.title }}{% endblock %}
+{% block page_heading %}{{ model_info.title }}{% endblock %}
+{% block page_subheading %}{{ model_info.subtitle }}{% endblock %}
+
+{% block content %}
+{% if not model_info.available %}
+<section class="card">
+  <div class="alert-box">
+    <strong>{{ model_info.title }} results not yet available.</strong>
+    Run <span class="code-inline">{{ model_info.run_cmd }}</span> to train and evaluate this model.
+  </div>
+</section>
+{% else %}
+<!-- Colourful Evaluation Metric Cards (All 9 Metrics) -->
+<section class="kpi-grid">
+  <div class="kpi-card colorful-1">
+    <div class="kpi-label">Training Accuracy</div>
+    <div class="kpi-value">{{ model_info.final_train_acc }}%</div>
+    <div class="kpi-sub">Best Val: {{ model_info.best_val_acc }}% (Epoch {{ model_info.best_epoch }})</div>
+  </div>
+  <div class="kpi-card mint colorful-3">
+    <div class="kpi-label">Testing Accuracy</div>
+    <div class="kpi-value">{{ model_info.test_accuracy }}%</div>
+    <div class="kpi-sub">{{ model_info.correct_predictions }} / {{ model_info.test_samples }} test images</div>
+  </div>
+  <div class="kpi-card sky colorful-2">
+    <div class="kpi-label">Training Loss</div>
+    <div class="kpi-value">{{ model_info.final_train_loss }}</div>
+    <div class="kpi-sub">Final epoch CrossEntropyLoss</div>
+  </div>
+  <div class="kpi-card amber colorful-4">
+    <div class="kpi-label">Testing Loss</div>
+    <div class="kpi-value">{{ model_info.test_loss }}</div>
+    <div class="kpi-sub">Unseen test split loss</div>
+  </div>
+
+  <div class="kpi-card colorful-1">
+    <div class="kpi-label">Precision (Macro)</div>
+    <div class="kpi-value">{{ model_info.precision_macro }}%</div>
+    <div class="kpi-sub">Average across 10 classes</div>
+  </div>
+  <div class="kpi-card sky colorful-2">
+    <div class="kpi-label">Recall (Macro)</div>
+    <div class="kpi-value">{{ model_info.recall_macro }}%</div>
+    <div class="kpi-sub">Average across 10 classes</div>
+  </div>
+  <div class="kpi-card mint colorful-3">
+    <div class="kpi-label">F1-Score (Macro)</div>
+    <div class="kpi-value">{{ model_info.f1_macro }}%</div>
+    <div class="kpi-sub">Harmonic mean (Precision &amp; Recall)</div>
+  </div>
+  <div class="kpi-card amber colorful-4">
+    <div class="kpi-label">Parameters &amp; Time</div>
+    <div class="kpi-value">{{ "{:,}".format(model_info.parameters_total) }}</div>
+    <div class="kpi-sub">{{ model_info.duration_seconds }}s training time</div>
+  </div>
+</section>
+
+<!-- Introduction, Architecture & Configuration -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Model Introduction &amp; Architecture</div>
+        <div class="card-subtitle">Source: <span class="code-inline">{{ model_info.source_file }}</span></div>
+      </div>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:12px;">{{ model_info.description }}</p>
+    <div style="background:#faf8ff; border:1px solid var(--border-soft); border-radius:12px; padding:12px 14px; font-size:0.86rem;">
+      <strong>Architecture:</strong> {{ model_info.architecture }}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Hyperparameters &amp; Dataset</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><td><strong>Epochs</strong></td><td>{{ model_info.config.epochs }}</td><td><strong>Batch Size</strong></td><td>{{ model_info.config.batch_size }}</td></tr>
+          <tr><td><strong>Learning Rate</strong></td><td>{{ model_info.config.learning_rate }}</td><td><strong>Input Size</strong></td><td>{{ model_info.config.image_size }}&times;{{ model_info.config.image_size }} RGB</td></tr>
+          <tr><td><strong>Optimizer</strong></td><td>{{ model_info.config.optimizer }}</td><td><strong>Train / Valid / Test</strong></td><td>{{ summary.splits.train.image_count_found }} / {{ summary.splits.valid.image_count_found }} / {{ summary.splits.test.image_count_found }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Training & Validation Accuracy & Loss Charts -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Training vs. Validation Accuracy</div></div>
+    <div class="chart-box" style="height:280px;"><canvas id="modelAccChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Training vs. Validation Loss</div></div>
+    <div class="chart-box" style="height:280px;"><canvas id="modelLossChart"></canvas></div>
+  </div>
+</section>
+
+<!-- Confusion Matrix & Classification Report -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Confusion Matrix (Test Set)</div>
+        <div class="card-subtitle">Actual vs. Predicted across all 10 nut classes</div>
+      </div>
+    </div>
+    {% if model_info.cm_chart_url %}
+    <img src="{{ model_info.cm_chart_url }}" alt="Confusion Matrix" class="chart-img" />
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Classification Report</div>
+        <div class="card-subtitle">Precision, Recall, F1-Score &amp; Support per class</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+        </thead>
+        <tbody>
+          {% for cls in model_info.class_names %}
+          {% set m = model_info.classification_report[cls] %}
+          <tr>
+            <td style="font-weight:700; text-transform:capitalize;">{{ cls }}</td>
+            <td>{{ (m.precision * 100) | round(1) }}%</td>
+            <td>{{ (m.recall * 100) | round(1) }}%</td>
+            <td><strong>{{ (m['f1-score'] * 100) | round(1) }}%</strong></td>
+            <td>{{ m.support | int }}</td>
+          </tr>
+          {% endfor %}
+          {% if model_info.classification_report['macro avg'] %}
+          {% set ma = model_info.classification_report['macro avg'] %}
+          <tr style="background:#f3e8ff; font-weight:700;">
+            <td>Macro Avg</td>
+            <td>{{ (ma.precision * 100) | round(1) }}%</td>
+            <td>{{ (ma.recall * 100) | round(1) }}%</td>
+            <td>{{ (ma['f1-score'] * 100) | round(1) }}%</td>
+            <td>{{ ma.support | int }}</td>
+          </tr>
+          {% endif %}
+          {% if model_info.classification_report['weighted avg'] %}
+          {% set wa = model_info.classification_report['weighted avg'] %}
+          <tr style="background:#e0f2fe; font-weight:700;">
+            <td>Weighted Avg</td>
+            <td>{{ (wa.precision * 100) | round(1) }}%</td>
+            <td>{{ (wa.recall * 100) | round(1) }}%</td>
+            <td>{{ (wa['f1-score'] * 100) | round(1) }}%</td>
+            <td>{{ wa.support | int }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Built-in Image Upload & Live Prediction for this Model -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Test {{ model_info.short_name }} on a New Tree Nut Image</div>
+      <div class="card-subtitle">Upload any nut image to run live inference with {{ model_info.short_name }}</div>
+    </div>
+    <span class="badge-soft">{{ model_info.short_name }} Inference</span>
+  </div>
+  <div class="grid-2">
+    <div>
+      <form id="modelPredictForm">
+        <div class="upload-zone" id="modelUploadZone">
+          <p style="font-weight:700; color:var(--accent-purple);">Click or drag &amp; drop a tree nut image</p>
+          <p style="font-size:0.82rem; color:var(--text-muted);" id="modelFileName">No file selected</p>
+          <input type="file" id="modelImageInput" accept="image/*" style="display:none;" />
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn-primary" id="modelPredictBtn">Predict with {{ model_info.short_name }}</button>
+        </div>
+      </form>
+      <div id="modelPredictError" class="alert-box alert-error" style="display:none; margin-top:12px;"></div>
+      <div id="modelPreviewBox" style="display:none; margin-top:16px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+        <img id="modelPreviewImg" src="" alt="Uploaded" style="width:150px; height:150px; object-fit:cover; border-radius:14px; border:2px solid var(--border-soft);" />
+        <div>
+          <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Predicted Category</div>
+          <div id="modelPredClass" style="font-size:1.55rem; font-weight:800; color:var(--accent-purple); text-transform:capitalize;"></div>
+          <div id="modelPredConf" style="font-size:0.92rem; font-weight:600; color:var(--text-secondary);"></div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-box" style="height:280px;">
+      <canvas id="modelPredictChart"></canvas>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if model_info.available %}
+<script>
+  const hist = {{ model_info.history | tojson }};
+  const epochs = hist.train_acc.map((_, i) => `Ep ${i + 1}`);
+  new Chart(document.getElementById("modelAccChart"), {
+    type: "line",
+    data: {
+      labels: epochs,
+      datasets: [
+        { label: "Train Accuracy (%)", data: hist.train_acc, borderColor: "#6d28d9", tension: 0.25 },
+        { label: "Validation Accuracy (%)", data: hist.valid_acc, borderColor: "#10b981", borderDash: [5, 5], tension: 0.25 },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: "Epochs" } },
+        y: { beginAtZero: true, max: 105, title: { display: true, text: "Accuracy (%)" } },
+      },
+    },
+  });
+  new Chart(document.getElementById("modelLossChart"), {
+    type: "line",
+    data: {
+      labels: epochs,
+      datasets: [
+        { label: "Train Loss", data: hist.train_loss, borderColor: "#0284c7", tension: 0.25 },
+        { label: "Validation Loss", data: hist.valid_loss, borderColor: "#f43f5e", borderDash: [5, 5], tension: 0.25 },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: "Epochs" } },
+        y: { beginAtZero: true, title: { display: true, text: "Cross-Entropy Loss" } },
+      },
+    },
+  });
+
+  // Upload & Predict for this specific model
+  const mZone = document.getElementById("modelUploadZone");
+  const mInput = document.getElementById("modelImageInput");
+  const mName = document.getElementById("modelFileName");
+  const mForm = document.getElementById("modelPredictForm");
+  const mErr = document.getElementById("modelPredictError");
+  const mPreviewBox = document.getElementById("modelPreviewBox");
+  const mPreviewImg = document.getElementById("modelPreviewImg");
+  const mPredClass = document.getElementById("modelPredClass");
+  const mPredConf = document.getElementById("modelPredConf");
+  const mBtn = document.getElementById("modelPredictBtn");
+  mPreviewBox.style.display = "none";
+
+  mZone.addEventListener("click", () => mInput.click());
+  mInput.addEventListener("change", () => { if (mInput.files.length) mName.textContent = mInput.files[0].name; });
+  mForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    mErr.style.display = "none";
+    if (!mInput.files.length) {
+      mErr.textContent = "Please choose an image file first.";
+      mErr.style.display = "block";
+      return;
+    }
+    const fd = new FormData();
+    fd.append("image", mInput.files[0]);
+    fd.append("model", "{{ model_info.model_key }}");
+    mBtn.disabled = true;
+    mBtn.textContent = "Predicting...";
+    try {
+      const res = await fetch("/api/predict", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Prediction failed.");
+      mPreviewImg.src = data.preview_data_url;
+      mPredClass.textContent = data.predicted_class;
+      mPredConf.textContent = `Confidence: ${data.confidence}%`;
+      mPreviewBox.style.display = "flex";
+      renderPredictionChart("modelPredictChart", data.probabilities);
+    } catch (err) {
+      mErr.textContent = err.message;
+      mErr.style.display = "block";
+    } finally {
+      mBtn.disabled = false;
+      mBtn.textContent = "Predict with {{ model_info.short_name }}";
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block page_heading %}Model Evaluation &amp; Visualizations{% endblock %}
+{% block page_subheading %}Test-set metrics, confusion matrices, classification report, and error analysis{% endblock %}
+
+{% block content %}
+{% if not evaluation %}
+<section class="card">
+  <div class="alert-box">
+    <strong>Model evaluation not yet available.</strong>
+    Please train the models with <span class="code-inline">python train.py</span> and evaluate on the test set with <span class="code-inline">python evaluate.py</span>.
+  </div>
+</section>
+{% else %}
+{% set cnn = evaluation.models.cnn %}
+{% set mlp = evaluation.models.mlp %}
+
+<section class="kpi-grid">
+  {% if cnn %}
+  <div class="kpi-card mint">
+    <div class="kpi-label">CNN Test Accuracy</div>
+    <div class="kpi-value">{{ cnn.test_accuracy }}%</div>
+    <div class="kpi-sub">{{ cnn.correct_predictions }} / {{ cnn.test_samples }} correct</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">CNN Test Loss</div>
+    <div class="kpi-value">{{ cnn.test_loss }}</div>
+    <div class="kpi-sub">Cross-Entropy loss on test set</div>
+  </div>
+  <div class="kpi-card sky">
+    <div class="kpi-label">CNN Macro F1-Score</div>
+    <div class="kpi-value">{{ (cnn.classification_report['macro avg']['f1-score'] * 100) | round(2) }}%</div>
+    <div class="kpi-sub">Balanced across {{ cnn.class_names | length }} classes</div>
+  </div>
+  {% endif %}
+  {% if mlp %}
+  <div class="kpi-card amber">
+    <div class="kpi-label">MLP Baseline Test Acc</div>
+    <div class="kpi-value">{{ mlp.test_accuracy }}%</div>
+    <div class="kpi-sub">{{ mlp.correct_predictions }} / {{ mlp.test_samples }} correct (loss {{ mlp.test_loss }})</div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Confusion Matrices -->
+<section class="grid-2">
+  {% if charts.cm_raw %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Multiclass Confusion Matrix (Counts)</div>
+        <div class="card-subtitle">Actual test labels vs. CNN predicted labels</div>
+      </div>
+    </div>
+    <img src="{{ url_for('static', filename='charts/confusion_matrix_cnn.png') }}" alt="Confusion Matrix" class="chart-img" />
+  </div>
+  {% endif %}
+
+  {% if charts.cm_norm %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Normalized Confusion Matrix (%)</div>
+        <div class="card-subtitle">Row-normalized recall percentages per class</div>
+      </div>
+    </div>
+    <img src="{{ url_for('static', filename='charts/confusion_matrix_normalized_cnn.png') }}" alt="Normalized Confusion Matrix" class="chart-img" />
+  </div>
+  {% endif %}
+</section>
+
+<!-- Per-class Metrics & Accuracy Charts -->
+<section class="grid-2">
+  {% if charts.per_class_metrics %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Per-Class Precision, Recall &amp; F1-Score</div>
+      </div>
+    </div>
+    <img src="{{ url_for('static', filename='charts/per_class_metrics_cnn.png') }}" alt="Per-Class Metrics" class="chart-img" />
+  </div>
+  {% endif %}
+
+  {% if charts.per_class_acc %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Per-Class Test Accuracy (%)</div>
+      </div>
+    </div>
+    <img src="{{ url_for('static', filename='charts/per_class_accuracy_cnn.png') }}" alt="Per-Class Accuracy" class="chart-img" />
+  </div>
+  {% endif %}
+</section>
+
+{% if charts.test_comp %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">MLP Baseline vs. CNN Main Model (Test Set)</div>
+    </div>
+  </div>
+  <img src="{{ url_for('static', filename='charts/mlp_vs_cnn_test_comparison.png') }}" alt="MLP vs CNN Test Comparison" class="chart-img" style="max-width:680px;" />
+</section>
+{% endif %}
+
+<!-- Classification Report Table -->
+{% if cnn %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">CNN Classification Report</div>
+      <div class="card-subtitle">Evaluated on {{ evaluation.timestamp }}</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Class</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>Per-Class Accuracy</th>
+          <th>Support</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cls in cnn.class_names %}
+        {% set m = cnn.classification_report[cls] %}
+        <tr>
+          <td style="font-weight:700; text-transform:capitalize;">{{ cls }}</td>
+          <td>{{ (m.precision * 100) | round(2) }}%</td>
+          <td>{{ (m.recall * 100) | round(2) }}%</td>
+          <td><strong>{{ (m['f1-score'] * 100) | round(2) }}%</strong></td>
+          <td>{{ cnn.per_class_accuracy[cls] }}%</td>
+          <td>{{ m.support | int }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Correctly & Incorrectly Classified Examples -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Correctly Classified Test Examples</div>
+        <div class="card-subtitle">Sample predictions matching ground truth</div>
+      </div>
+      <span class="badge-soft badge-success">{{ cnn.correct_predictions }} Correct</span>
+    </div>
+    <div class="sample-grid">
+      {% for ex in cnn.correct_examples %}
+      <div class="sample-card">
+        <img src="{{ ex.image_url }}" alt="{{ ex.true_class }}" />
+        <div class="sample-info">
+          <div class="sample-label">{{ ex.predicted_class }}</div>
+          <div class="sample-meta">True: {{ ex.true_class }} &middot; {{ ex.confidence }}%</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Misclassified Test Examples</div>
+        <div class="card-subtitle">Error analysis on challenging test images</div>
+      </div>
+      <span class="badge-soft badge-danger">{{ cnn.incorrect_predictions }} Errors</span>
+    </div>
+    {% if cnn.incorrect_examples %}
+    <div class="sample-grid">
+      {% for ex in cnn.incorrect_examples %}
+      <div class="sample-card">
+        <img src="{{ ex.image_url }}" alt="{{ ex.true_class }}" />
+        <div class="sample-info">
+          <div class="sample-label" style="color:var(--accent-rose);">Pred: {{ ex.predicted_class }}</div>
+          <div class="sample-meta">True: {{ ex.true_class }} &middot; {{ ex.confidence }}%</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--text-secondary); font-size:0.9rem;">No misclassifications on the test set!</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+

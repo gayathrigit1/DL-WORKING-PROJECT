@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{% if page_mode == 'dataset' %}Dataset Information{% else %}Data Exploration{% endif %}{% endblock %}
+{% block page_heading %}
+  {% if page_mode == 'dataset' %}Dataset Information{% else %}Data Exploration{% endif %}
+{% endblock %}
+{% block page_subheading %}
+  {% if page_mode == 'dataset' %}
+    Directory structure, split distribution, and image file specifications
+  {% else %}
+    Interactive class distributions, metadata statistics, and real sample gallery
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Dataset Split Distribution</div>
+        <div class="card-subtitle">Proportion of images in train, valid, and test folders</div>
+      </div>
+      <span class="badge-soft">{{ summary.total_images_found }} Total</span>
+    </div>
+    <div class="chart-box" style="height: 280px;">
+      <canvas id="splitDoughnutChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Class Distribution (All Splits)</div>
+        <div class="card-subtitle">Hover over bars for per-split breakdown</div>
+      </div>
+    </div>
+    <div class="chart-box" style="height: 280px;">
+      <canvas id="exploreClassChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Generated Matplotlib Plot (Train Split)</div>
+        <div class="card-subtitle">Output from <span class="code-inline">loading_and_exploration.py</span></div>
+      </div>
+    </div>
+    <img src="{{ url_for('serve_exploration_file', filename='class_distribution_train.png') }}" alt="Train Class Distribution" class="chart-img" />
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Real Folder Structure</div>
+        <div class="card-subtitle"><span class="code-inline">{{ summary.dataset_root }}</span></div>
+      </div>
+    </div>
+    <div class="folder-tree">
+      <div class="tree-root">{{ folder_tree.name }}/</div>
+      {% for split in folder_tree.splits %}
+      <div class="tree-split">
+        <div class="tree-split-name">├── {{ split.name }}/ ({{ split.total_images }} images)</div>
+        <div class="tree-class-list">
+          {% for cls in split.classes %}
+          <div class="tree-class-item">
+            <span>{{ cls.name }}/</span>
+            <span class="tree-count">{{ cls.count }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Actual Dataset Sample Gallery</div>
+      <div class="card-subtitle">2 real images per class loaded from the dataset</div>
+    </div>
+    <span class="badge-soft">JPEG &middot; RGB</span>
+  </div>
+  <div class="sample-grid">
+    {% for item in samples %}
+    <div class="sample-card">
+      <img src="{{ item.image_url }}" alt="{{ item.class_name }}" loading="lazy" />
+      <div class="sample-info">
+        <div class="sample-label">{{ item.class_name }}</div>
+        <div class="sample-meta">{{ item.split }} &middot; {{ item.width }}&times;{{ item.height }} &middot; {{ item.file_size_kb }} KB</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const classOverview = {{ summary.class_overview | tojson }};
+  const splitCounts = {
+    train: {{ summary.splits.train.image_count_found }},
+    valid: {{ summary.splits.valid.image_count_found }},
+    test: {{ summary.splits.test.image_count_found }},
+  };
+  renderSplitDoughnutChart("splitDoughnutChart", splitCounts);
+  renderClassDistributionChart("exploreClassChart", classOverview);
+</script>
+{% endblock %}
+

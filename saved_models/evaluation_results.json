@@ -1,0 +1,995 @@
+{
+  "timestamp": "2026-12-03 21:00:49",
+  "models": {
+    "mlp": {
+      "model_name": "mlp",
+      "test_samples": 50,
+      "correct_predictions": 5,
+      "incorrect_predictions": 45,
+      "test_loss": 2.2628,
+      "test_accuracy": 10.0,
+      "class_names": [
+        "almonds",
+        "brazil nuts",
+        "cashews",
+        "coconut",
+        "hazelnuts",
+        "macadamia",
+        "pecans",
+        "pine nuts",
+        "pistachios",
+        "walnuts"
+      ],
+      "confusion_matrix": [
+        [
+          1,
+          0,
+          3,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "confusion_matrix_normalized": [
+        [
+          20.0,
+          0.0,
+          60.0,
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          80.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          80.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          20.0,
+          80.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          40.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0,
+          40.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          60.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          40.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          80.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          80.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          80.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "classification_report": {
+        "almonds": {
+          "precision": 0.14285714285714285,
+          "recall": 0.2,
+          "f1-score": 0.16666666666666666,
+          "support": 5.0
+        },
+        "brazil nuts": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "cashews": {
+          "precision": 0.1111111111111111,
+          "recall": 0.8,
+          "f1-score": 0.1951219512195122,
+          "support": 5.0
+        },
+        "coconut": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "hazelnuts": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "macadamia": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "pecans": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "pine nuts": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "pistachios": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "walnuts": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "accuracy": 0.1,
+        "macro avg": {
+          "precision": 0.025396825396825397,
+          "recall": 0.1,
+          "f1-score": 0.036178861788617886,
+          "support": 50.0
+        },
+        "weighted avg": {
+          "precision": 0.025396825396825397,
+          "recall": 0.1,
+          "f1-score": 0.036178861788617886,
+          "support": 50.0
+        }
+      },
+      "per_class_accuracy": {
+        "almonds": 20.0,
+        "brazil nuts": 0.0,
+        "cashews": 80.0,
+        "coconut": 0.0,
+        "hazelnuts": 0.0,
+        "macadamia": 0.0,
+        "pecans": 0.0,
+        "pine nuts": 0.0,
+        "pistachios": 0.0,
+        "walnuts": 0.0
+      },
+      "correct_examples": [
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/almonds/2.jpg",
+          "true_class": "almonds",
+          "predicted_class": "almonds",
+          "confidence": 15.34,
+          "correct": true
+        },
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/cashews/1.jpg",
+          "true_class": "cashews",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": true
+        },
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/cashews/2.jpg",
+          "true_class": "cashews",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": true
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/cashews/3.jpg",
+          "true_class": "cashews",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": true
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/cashews/4.jpg",
+          "true_class": "cashews",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": true
+        }
+      ],
+      "incorrect_examples": [
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/almonds/1.jpg",
+          "true_class": "almonds",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/almonds/3.jpg",
+          "true_class": "almonds",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/almonds/4.jpg",
+          "true_class": "almonds",
+          "predicted_class": "pecans",
+          "confidence": 26.18,
+          "correct": false
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/almonds/5.jpg",
+          "true_class": "almonds",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/1.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/2.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/3.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/4.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "cashews",
+          "confidence": 10.58,
+          "correct": false
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/5.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "almonds",
+          "confidence": 19.95,
+          "correct": false
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/cashews/5.jpg",
+          "true_class": "cashews",
+          "predicted_class": "almonds",
+          "confidence": 10.69,
+          "correct": false
+        }
+      ]
+    },
+    "cnn": {
+      "model_name": "cnn",
+      "test_samples": 50,
+      "correct_predictions": 20,
+      "incorrect_predictions": 30,
+      "test_loss": 1.8173,
+      "test_accuracy": 40.0,
+      "class_names": [
+        "almonds",
+        "brazil nuts",
+        "cashews",
+        "coconut",
+        "hazelnuts",
+        "macadamia",
+        "pecans",
+        "pine nuts",
+        "pistachios",
+        "walnuts"
+      ],
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "confusion_matrix_normalized": [
+        [
+          60.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          20.0
+        ],
+        [
+          20.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          40.0,
+          0.0,
+          0.0,
+          20.0,
+          0.0,
+          40.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          0.0,
+          80.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          40.0,
+          0.0,
+          0.0,
+          0.0,
+          40.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          40.0,
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          0.0,
+          0.0,
+          20.0
+        ],
+        [
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          20.0,
+          0.0
+        ],
+        [
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          40.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          20.0,
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          20.0,
+          20.0,
+          20.0
+        ]
+      ],
+      "classification_report": {
+        "almonds": {
+          "precision": 0.375,
+          "recall": 0.6,
+          "f1-score": 0.46153846153846156,
+          "support": 5.0
+        },
+        "brazil nuts": {
+          "precision": 0.2,
+          "recall": 0.2,
+          "f1-score": 0.2,
+          "support": 5.0
+        },
+        "cashews": {
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "f1-score": 0.5,
+          "support": 5.0
+        },
+        "coconut": {
+          "precision": 0.5714285714285714,
+          "recall": 0.8,
+          "f1-score": 0.6666666666666666,
+          "support": 5.0
+        },
+        "hazelnuts": {
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1-score": 0.5714285714285714,
+          "support": 5.0
+        },
+        "macadamia": {
+          "precision": 0.14285714285714285,
+          "recall": 0.2,
+          "f1-score": 0.16666666666666666,
+          "support": 5.0
+        },
+        "pecans": {
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1-score": 0.5454545454545454,
+          "support": 5.0
+        },
+        "pine nuts": {
+          "precision": 0.2,
+          "recall": 0.2,
+          "f1-score": 0.2,
+          "support": 5.0
+        },
+        "pistachios": {
+          "precision": 0.5,
+          "recall": 0.4,
+          "f1-score": 0.4444444444444444,
+          "support": 5.0
+        },
+        "walnuts": {
+          "precision": 0.3333333333333333,
+          "recall": 0.2,
+          "f1-score": 0.25,
+          "support": 5.0
+        },
+        "accuracy": 0.4,
+        "macro avg": {
+          "precision": 0.4489285714285714,
+          "recall": 0.4,
+          "f1-score": 0.4006199356199356,
+          "support": 50.0
+        },
+        "weighted avg": {
+          "precision": 0.44892857142857145,
+          "recall": 0.4,
+          "f1-score": 0.4006199356199356,
+          "support": 50.0
+        }
+      },
+      "per_class_accuracy": {
+        "almonds": 60.0,
+        "brazil nuts": 20.0,
+        "cashews": 40.0,
+        "coconut": 80.0,
+        "hazelnuts": 40.0,
+        "macadamia": 20.0,
+        "pecans": 60.0,
+        "pine nuts": 20.0,
+        "pistachios": 40.0,
+        "walnuts": 20.0
+      },
+      "correct_examples": [
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/almonds/2.jpg",
+          "true_class": "almonds",
+          "predicted_class": "almonds",
+          "confidence": 25.3,
+          "correct": true
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/almonds/4.jpg",
+          "true_class": "almonds",
+          "predicted_class": "almonds",
+          "confidence": 21.65,
+          "correct": true
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/almonds/5.jpg",
+          "true_class": "almonds",
+          "predicted_class": "almonds",
+          "confidence": 23.62,
+          "correct": true
+        },
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/1.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "brazil nuts",
+          "confidence": 17.06,
+          "correct": true
+        },
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/cashews/1.jpg",
+          "true_class": "cashews",
+          "predicted_class": "cashews",
+          "confidence": 25.07,
+          "correct": true
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/cashews/5.jpg",
+          "true_class": "cashews",
+          "predicted_class": "cashews",
+          "confidence": 17.39,
+          "correct": true
+        },
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/coconut/1.jpg",
+          "true_class": "coconut",
+          "predicted_class": "coconut",
+          "confidence": 23.62,
+          "correct": true
+        },
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/coconut/2.jpg",
+          "true_class": "coconut",
+          "predicted_class": "coconut",
+          "confidence": 47.25,
+          "correct": true
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/coconut/3.jpg",
+          "true_class": "coconut",
+          "predicted_class": "coconut",
+          "confidence": 17.82,
+          "correct": true
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/coconut/4.jpg",
+          "true_class": "coconut",
+          "predicted_class": "coconut",
+          "confidence": 49.12,
+          "correct": true
+        }
+      ],
+      "incorrect_examples": [
+        {
+          "file_name": "1.jpg",
+          "image_url": "/dataset-image/test/almonds/1.jpg",
+          "true_class": "almonds",
+          "predicted_class": "walnuts",
+          "confidence": 26.37,
+          "correct": false
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/almonds/3.jpg",
+          "true_class": "almonds",
+          "predicted_class": "pecans",
+          "confidence": 23.48,
+          "correct": false
+        },
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/2.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "macadamia",
+          "confidence": 26.01,
+          "correct": false
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/3.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "macadamia",
+          "confidence": 25.21,
+          "correct": false
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/4.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "macadamia",
+          "confidence": 26.26,
+          "correct": false
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/brazil nuts/5.jpg",
+          "true_class": "brazil nuts",
+          "predicted_class": "almonds",
+          "confidence": 24.87,
+          "correct": false
+        },
+        {
+          "file_name": "2.jpg",
+          "image_url": "/dataset-image/test/cashews/2.jpg",
+          "true_class": "cashews",
+          "predicted_class": "pine nuts",
+          "confidence": 40.66,
+          "correct": false
+        },
+        {
+          "file_name": "3.jpg",
+          "image_url": "/dataset-image/test/cashews/3.jpg",
+          "true_class": "cashews",
+          "predicted_class": "pine nuts",
+          "confidence": 62.9,
+          "correct": false
+        },
+        {
+          "file_name": "4.jpg",
+          "image_url": "/dataset-image/test/cashews/4.jpg",
+          "true_class": "cashews",
+          "predicted_class": "macadamia",
+          "confidence": 24.02,
+          "correct": false
+        },
+        {
+          "file_name": "5.jpg",
+          "image_url": "/dataset-image/test/coconut/5.jpg",
+          "true_class": "coconut",
+          "predicted_class": "almonds",
+          "confidence": 19.8,
+          "correct": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Predict Nut Image{% endblock %}
+{% block page_heading %}Tree Nut Image Prediction{% endblock %}
+{% block page_subheading %}Upload a nut image to classify it using the trained PyTorch model{% endblock %}
+
+{% block content %}
+{% if not model_ready %}
+<section class="card">
+  <div class="alert-box">
+    <strong>Trained CNN weights not found.</strong>
+    Please run <span class="code-inline">python train.py</span> before making predictions.
+  </div>
+</section>
+{% endif %}
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Upload Image for Classification</div>
+        <div class="card-subtitle">Supports JPEG, PNG, BMP, and WEBP</div>
+      </div>
+    </div>
+
+    <form id="predictForm">
+      <div class="upload-zone" id="uploadZone">
+        <p style="font-weight:700; color:var(--accent-purple); margin-bottom:6px;">
+          Click to choose an image or drag &amp; drop here
+        </p>
+        <p style="font-size:0.82rem; color:var(--text-muted);" id="selectedFileName">
+          No file selected
+        </p>
+        <input type="file" id="imageInput" name="image" accept="image/*" style="display:none;" />
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; flex-wrap:wrap;">
+        <div>
+          <label for="modelSelect" style="font-size:0.84rem; font-weight:600; color:var(--text-secondary);">Model:</label>
+          <select id="modelSelect" name="model" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border-soft); margin-left:6px;">
+            <option value="resnet">ResNet18 (Transfer Learning)</option>
+            <option value="cnn" selected>CNN (Main Model)</option>
+            <option value="ann">ANN (3-Layer Dense)</option>
+            <option value="mlp">MLP (Baseline)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" id="predictBtn" {% if not model_ready %}disabled{% endif %}>
+          Classify Tree Nut
+        </button>
+      </div>
+    </form>
+
+    <div id="predictError" class="alert-box alert-error" style="display:none; margin-top:16px;"></div>
+
+    <div id="previewBox" style="display:none; margin-top:20px; text-align:center;">
+      <img id="previewImg" src="" alt="Uploaded preview" style="max-width:240px; border-radius:12px; border:1px solid var(--border-soft);" />
+      <div style="margin-top:12px;">
+        <span style="font-size:0.8rem; color:var(--text-muted);">Predicted Class</span>
+        <div id="predClassLabel" style="font-size:1.5rem; font-weight:800; color:var(--accent-purple); text-transform:capitalize;"></div>
+        <div id="predConfidence" style="font-size:0.9rem; font-weight:600; color:var(--text-secondary);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Class Probability Distribution</div>
+        <div class="card-subtitle">Confidence scores across all 10 tree nut classes</div>
+      </div>
+    </div>
+    <div class="chart-box" style="height: 360px;">
+      <canvas id="predictProbChart"></canvas>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const uploadZone = document.getElementById("uploadZone");
+  const imageInput = document.getElementById("imageInput");
+  const fileNameEl = document.getElementById("selectedFileName");
+  const predictForm = document.getElementById("predictForm");
+  const predictError = document.getElementById("predictError");
+  const previewBox = document.getElementById("previewBox");
+  const previewImg = document.getElementById("previewImg");
+  const predClassLabel = document.getElementById("predClassLabel");
+  const predConfidence = document.getElementById("predConfidence");
+  const predictBtn = document.getElementById("predictBtn");
+
+  uploadZone.addEventListener("click", () => imageInput.click());
+  imageInput.addEventListener("change", () => {
+    if (imageInput.files.length > 0) {
+      fileNameEl.textContent = imageInput.files[0].name;
+    }
+  });
+
+  uploadZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    uploadZone.classList.add("dragover");
+  });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+  uploadZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove("dragover");
+    if (e.dataTransfer.files.length > 0) {
+      imageInput.files = e.dataTransfer.files;
+      fileNameEl.textContent = e.dataTransfer.files[0].name;
+    }
+  });
+
+  predictForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    predictError.style.display = "none";
+
+    if (!imageInput.files.length) {
+      predictError.textContent = "Please select an image file first.";
+      predictError.style.display = "block";
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", imageInput.files[0]);
+    formData.append("model", document.getElementById("modelSelect").value);
+
+    predictBtn.disabled = true;
+    predictBtn.textContent = "Classifying...";
+
+    try {
+      const resp = await fetch("/api/predict", { method: "POST", body: formData });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || "Prediction failed.");
+      }
+
+      previewImg.src = data.preview_data_url;
+      predClassLabel.textContent = data.predicted_class;
+      predConfidence.textContent = `Confidence: ${data.confidence}% (Model: ${data.model_used})`;
+      previewBox.style.display = "block";
+      renderPredictionChart("predictProbChart", data.probabilities);
+    } catch (err) {
+      predictError.textContent = err.message;
+      predictError.style.display = "block";
+    } finally {
+      predictBtn.disabled = false;
+      predictBtn.textContent = "Classify Tree Nut";
+    }
+  });
+</script>
+{% endblock %}
+

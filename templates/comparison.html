@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Model Evaluation &amp; Comparison{% endblock %}
+{% block page_heading %}Model Evaluation &amp; Comparison (ANN vs. MLP vs. CNN vs. ResNet18){% endblock %}
+{% block page_subheading %}Side-by-side benchmark using actual measured training, validation, and test metrics{% endblock %}
+
+{% block content %}
+{% if best_model %}
+<section class="hero-banner" style="grid-template-columns: 1fr; padding: 22px 28px;">
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+    <div>
+      <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:#f3e8ff; font-weight:700;">
+        Best-Performing Model (Based on Actual Test Accuracy)
+      </div>
+      <div class="hero-title" style="margin-top:4px;">{{ best_model.name }} — {{ best_model.test_acc }}% Test Accuracy</div>
+      <p class="hero-desc" style="margin-top:6px;">
+        Macro Precision: <strong>{{ best_model.precision }}%</strong> &middot;
+        Macro Recall: <strong>{{ best_model.recall }}%</strong> &middot;
+        Macro F1-Score: <strong>{{ best_model.f1_score }}%</strong> &middot;
+        Test Loss: <strong>{{ best_model.test_loss }}</strong>
+      </p>
+    </div>
+    <a href="{{ best_model.url }}" class="hero-pill" style="font-size:0.9rem; padding:10px 18px;">Inspect {{ best_model.name }} &rarr;</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- Metric-by-Model Comparison Table (ANN | MLP | CNN | ResNet) -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Overall Model Comparison Matrix</div>
+      <div class="card-subtitle">Actual measured metrics across all four models (no fabricated values)</div>
+    </div>
+    <span class="badge-soft">{{ available_count }} / 4 Models Evaluated</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          {% for row in comparison_rows %}
+          <th><a href="{{ row.url }}" style="color:var(--accent-purple);">{{ row.name }}</a></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Training Accuracy</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ row.train_acc }}%{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Validation Accuracy (Best)</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ row.val_acc }}%{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Testing Accuracy</strong></td>
+          {% for row in comparison_rows %}
+          <td>
+            {% if row.available %}
+              <span class="badge-soft {% if row.test_acc >= 50 %}badge-success{% else %}badge-warn{% endif %}"><strong>{{ row.test_acc }}%</strong></span>
+            {% else %}N/A{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Precision (Macro Avg)</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ row.precision }}%{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Recall (Macro Avg)</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ row.recall }}%{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>F1-Score (Macro Avg)</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}<strong>{{ row.f1_score }}%</strong>{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Testing Loss</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ row.test_loss }}{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Training Time</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ row.duration_seconds }}s{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td><strong>Parameters</strong></td>
+          {% for row in comparison_rows %}
+          <td>{% if row.available %}{{ "{:,}".format(row.parameters) }}{% else %}N/A{% endif %}</td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Comparative Bar Charts -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Model Accuracy Comparison (Train / Val / Test)</div>
+        <div class="card-subtitle">Percentage (%) across all 4 models</div>
+      </div>
+    </div>
+    <div class="chart-box"><canvas id="compAccChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Precision, Recall &amp; F1-Score Comparison</div>
+        <div class="card-subtitle">Macro-averaged test-set scores (%)</div>
+      </div>
+    </div>
+    <div class="chart-box"><canvas id="compPrfChart"></canvas></div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Training Time Comparison (Seconds)</div>
+        <div class="card-subtitle">Total CPU training duration recorded</div>
+      </div>
+    </div>
+    <div class="chart-box" style="height:280px;"><canvas id="compTimeChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Test Loss Comparison</div>
+        <div class="card-subtitle">Lower Cross-Entropy loss indicates better calibration</div>
+      </div>
+    </div>
+    <div class="chart-box" style="height:280px;"><canvas id="compLossChart"></canvas></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rows = {{ comparison_rows | tojson }}.filter((r) => r.available);
+  if (rows.length > 0) {
+    new Chart(document.getElementById("compAccChart"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.name),
+        datasets: [
+          { label: "Train Acc (%)", data: rows.map((r) => r.train_acc), backgroundColor: "#a78bfa", borderRadius: 6 },
+          { label: "Best Val Acc (%)", data: rows.map((r) => r.val_acc), backgroundColor: "#38bdf8", borderRadius: 6 },
+          { label: "Test Acc (%)", data: rows.map((r) => r.test_acc), backgroundColor: "#10b981", borderRadius: 6 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, max: 105, title: { display: true, text: "Accuracy (%)" } } },
+      },
+    });
+
+    new Chart(document.getElementById("compPrfChart"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.name),
+        datasets: [
+          { label: "Precision (%)", data: rows.map((r) => r.precision), backgroundColor: "#6d28d9", borderRadius: 6 },
+          { label: "Recall (%)", data: rows.map((r) => r.recall), backgroundColor: "#ec4899", borderRadius: 6 },
+          { label: "F1-Score (%)", data: rows.map((r) => r.f1_score), backgroundColor: "#f59e0b", borderRadius: 6 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, max: 105, title: { display: true, text: "Score (%)" } } },
+      },
+    });
+
+    new Chart(document.getElementById("compTimeChart"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.name),
+        datasets: [{
+          label: "Training Time (s)",
+          data: rows.map((r) => r.duration_seconds),
+          backgroundColor: ["#0284c7", "#f59e0b", "#7c3aed", "#10b981"],
+          borderRadius: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: "Seconds" } } },
+      },
+    });
+
+    new Chart(document.getElementById("compLossChart"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.name),
+        datasets: [{
+          label: "Test Loss",
+          data: rows.map((r) => r.test_loss),
+          backgroundColor: ["#0284c7", "#f59e0b", "#7c3aed", "#ec4899"],
+          borderRadius: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: "Cross-Entropy Loss" } } },
+      },
+    });
+  }
+</script>
+{% endblock %}

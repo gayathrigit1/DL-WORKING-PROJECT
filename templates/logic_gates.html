@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Logic Gates (Perceptron &amp; MLP_XOR){% endblock %}
+{% block page_heading %}Perceptron (AND / OR) &amp; MLP_XOR{% endblock %}
+{% block page_subheading %}Foundational neural network demonstration: linear separability vs. multi-layer non-linearity{% endblock %}
+
+{% block content %}
+<!-- KPI Summary Cards -->
+<section class="kpi-grid">
+  <div class="kpi-card mint">
+    <div class="kpi-label">Perceptron — AND</div>
+    <div class="kpi-value">{{ gates.perceptron_and.accuracy }}%</div>
+    <div class="kpi-sub">Converged epoch {{ gates.perceptron_and.converged_epoch }} &middot; Errors: {{ gates.perceptron_and.final_loss | int }}</div>
+  </div>
+  <div class="kpi-card sky">
+    <div class="kpi-label">Perceptron — OR</div>
+    <div class="kpi-value">{{ gates.perceptron_or.accuracy }}%</div>
+    <div class="kpi-sub">Converged epoch {{ gates.perceptron_or.converged_epoch }} &middot; Errors: {{ gates.perceptron_or.final_loss | int }}</div>
+  </div>
+  <div class="kpi-card rose">
+    <div class="kpi-label">Perceptron — XOR</div>
+    <div class="kpi-value">{{ gates.perceptron_xor.accuracy }}%</div>
+    <div class="kpi-sub">{{ gates.perceptron_xor.correct_count }}/4 (Linearly Inseparable)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">MLP_XOR (2&rarr;4&rarr;1)</div>
+    <div class="kpi-value">{{ gates.mlp_xor.accuracy }}%</div>
+    <div class="kpi-sub">{{ gates.mlp_xor.epochs_run }} epochs &middot; Loss {{ gates.mlp_xor.final_loss }}</div>
+  </div>
+</section>
+
+<!-- Interactive Logic Gate Tester & Re-train Controls -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Interactive Logic Gate Tester</div>
+      <div class="card-subtitle">Select binary inputs (x<sub>1</sub>, x<sub>2</sub>) to inspect predictions across all models</div>
+    </div>
+    <span class="badge-soft">PyTorch Live Models</span>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <label for="inputX1" style="font-weight:700; font-size:0.9rem;">Input x<sub>1</sub>:</label>
+      <select id="inputX1" style="padding:8px 14px; border-radius:8px; border:1px solid var(--border-soft); font-weight:700;">
+        <option value="0">0</option>
+        <option value="1" selected>1</option>
+      </select>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <label for="inputX2" style="font-weight:700; font-size:0.9rem;">Input x<sub>2</sub>:</label>
+      <select id="inputX2" style="padding:8px 14px; border-radius:8px; border:1px solid var(--border-soft); font-weight:700;">
+        <option value="0" selected>0</option>
+        <option value="1">1</option>
+      </select>
+    </div>
+    <div id="liveTesterOutput" style="display:flex; flex-wrap:wrap; gap:12px; flex:1;"></div>
+  </div>
+</section>
+
+<!-- 2D Decision Boundaries -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">2D Decision Boundary Visualizations</div>
+      <div class="card-subtitle">Purple region = Class 1 (&ge; 0.5) &middot; Light region = Class 0 (&lt; 0.5). Notice how only MLP_XOR separates XOR!</div>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px;">
+    <div style="text-align:center;">
+      <div style="font-weight:700; margin-bottom:8px;">Perceptron AND</div>
+      <canvas id="boundaryAnd" width="220" height="220" style="border-radius:12px; border:1px solid var(--border-soft);"></canvas>
+      <div style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+        w<sub>1</sub>={{ gates.perceptron_and.weights.w1 }}, w<sub>2</sub>={{ gates.perceptron_and.weights.w2 }}, b={{ gates.perceptron_and.weights.bias }}
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-weight:700; margin-bottom:8px;">Perceptron OR</div>
+      <canvas id="boundaryOr" width="220" height="220" style="border-radius:12px; border:1px solid var(--border-soft);"></canvas>
+      <div style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+        w<sub>1</sub>={{ gates.perceptron_or.weights.w1 }}, w<sub>2</sub>={{ gates.perceptron_or.weights.w2 }}, b={{ gates.perceptron_or.weights.bias }}
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-weight:700; margin-bottom:8px; color:var(--accent-rose);">Perceptron XOR (Fails)</div>
+      <canvas id="boundaryXorP" width="220" height="220" style="border-radius:12px; border:1px solid var(--border-soft);"></canvas>
+      <div style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+        Single line cannot separate diagonals
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-weight:700; margin-bottom:8px; color:var(--accent-purple);">MLP_XOR (Solved)</div>
+      <canvas id="boundaryXorMlp" width="220" height="220" style="border-radius:12px; border:1px solid var(--border-soft);"></canvas>
+      <div style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+        Hidden layer (4 Sigmoid units) &middot; {{ gates.mlp_xor.parameter_count }} params
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Training Loss Curves & Truth Tables -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">MLP_XOR Binary Cross-Entropy Loss (10,000 Epochs)</div>
+        <div class="card-subtitle">From <span class="code-inline">MLP_XOR.py</span> (Sigmoid, lr=0.5, seed=42)</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="gatesLossChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Truth Tables — Predicted vs. Target</div>
+        <div class="card-subtitle">Exact probabilities from trained PyTorch models</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>x<sub>1</sub>, x<sub>2</sub></th>
+            <th>AND (Pred / Prob)</th>
+            <th>OR (Pred / Prob)</th>
+            <th>XOR Perceptron</th>
+            <th>MLP_XOR (Pred / Prob)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in range(4) %}
+          {% set a = gates.perceptron_and.truth_table[i] %}
+          {% set o = gates.perceptron_or.truth_table[i] %}
+          {% set xp = gates.perceptron_xor.truth_table[i] %}
+          {% set xm = gates.mlp_xor.truth_table[i] %}
+          <tr>
+            <td><strong>({{ a.x1 }}, {{ a.x2 }})</strong></td>
+            <td>
+              <span class="badge-soft badge-success">{{ a.prediction }}</span>
+              <span style="font-size:0.78rem; color:var(--text-muted);">({{ a.probability }})</span>
+            </td>
+            <td>
+              <span class="badge-soft badge-success">{{ o.prediction }}</span>
+              <span style="font-size:0.78rem; color:var(--text-muted);">({{ o.probability }})</span>
+            </td>
+            <td>
+              <span class="badge-soft {% if xp.correct %}badge-success{% else %}badge-danger{% endif %}">{{ xp.prediction }}</span>
+              <span style="font-size:0.78rem; color:var(--text-muted);">(target {{ xp.target }})</span>
+            </td>
+            <td>
+              <span class="badge-soft badge-success">{{ xm.prediction }}</span>
+              <span style="font-size:0.78rem; color:var(--text-muted);">({{ xm.probability }})</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const gatesData = {{ gates | tojson }};
+
+  function updateLiveTester() {
+    const x1 = parseInt(document.getElementById("inputX1").value, 10);
+    const x2 = parseInt(document.getElementById("inputX2").value, 10);
+    const idx = x1 * 2 + x2;
+    const items = [
+      { title: "Perceptron AND", row: gatesData.perceptron_and.truth_table[idx] },
+      { title: "Perceptron OR", row: gatesData.perceptron_or.truth_table[idx] },
+      { title: "Perceptron XOR", row: gatesData.perceptron_xor.truth_table[idx] },
+      { title: "MLP_XOR", row: gatesData.mlp_xor.truth_table[idx] },
+    ];
+    const container = document.getElementById("liveTesterOutput");
+    container.innerHTML = items.map(({ title, row }) => {
+      const badgeClass = row.correct ? "badge-success" : "badge-danger";
+      return `
+        <div style="background:#faf8ff; border:1px solid var(--border-soft); border-radius:10px; padding:10px 14px; min-width:155px;">
+          <div style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">${title}</div>
+          <div style="margin-top:4px; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.15rem; font-weight:800;">${row.prediction}</span>
+            <span class="badge-soft ${badgeClass}">Target: ${row.target}</span>
+          </div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:2px;">Prob: ${(row.probability * 100).toFixed(1)}%</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("inputX1").addEventListener("change", updateLiveTester);
+  document.getElementById("inputX2").addEventListener("change", updateLiveTester);
+  updateLiveTester();
+
+  function drawDecisionBoundary(canvasId, modelData) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !modelData) return;
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const grid = modelData.grid_probs;
+    const n = grid.length;
+    const cell = size / n;
+
+    // Draw probability heatmap
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const p = grid[i][j];
+        // Blend between soft lavender (#f5f3ff) and deep purple (#6d28d9)
+        const r = Math.round(245 - p * (245 - 109));
+        const g = Math.round(243 - p * (243 - 40));
+        const b = Math.round(255 - p * (255 - 217));
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        // y-axis inverted so 1 is top, 0 is bottom
+        const px = i * cell;
+        const py = (n - 1 - j) * cell;
+        ctx.fillRect(px, py, Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+
+    // Map [-0.2, 1.2] -> [0, size]
+    const toPx = (v) => ((v - (-0.2)) / 1.4) * size;
+    modelData.truth_table.forEach((pt) => {
+      const cx = toPx(pt.x1);
+      const cy = size - toPx(pt.x2);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = pt.target === 1 ? "#10b981" : "#f43f5e";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e1b4b";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText(`(${pt.x1},${pt.x2})`, cx + 10, cy + 4);
+    });
+  }
+
+  drawDecisionBoundary("boundaryAnd", gatesData.perceptron_and);
+  drawDecisionBoundary("boundaryOr", gatesData.perceptron_or);
+  drawDecisionBoundary("boundaryXorP", gatesData.perceptron_xor);
+  drawDecisionBoundary("boundaryXorMlp", gatesData.mlp_xor);
+
+  // Loss Chart (MLP_XOR BCE Loss)
+  const lossCtx = document.getElementById("gatesLossChart");
+  if (lossCtx) {
+    new Chart(lossCtx, {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: "MLP_XOR BCE Loss",
+            data: gatesData.mlp_xor.loss_history.map((d) => ({ x: d.epoch, y: d.loss })),
+            borderColor: "#6d28d9",
+            backgroundColor: "rgba(109, 40, 217, 0.1)",
+            fill: true,
+            tension: 0.25,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { type: "linear", title: { display: true, text: "Epoch" } },
+          y: { beginAtZero: true, title: { display: true, text: "Binary Cross-Entropy Loss" } },
+        },
+      },
+    });
+  }
+</script>
+{% endblock %}

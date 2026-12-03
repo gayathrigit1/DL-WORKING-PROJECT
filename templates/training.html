@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Training{% endblock %}
+{% block page_heading %}Model Training &amp; History{% endblock %}
+{% block page_subheading %}Mini-batch training with CrossEntropyLoss &amp; Adam optimizer via <span class="code-inline">train.py</span>{% endblock %}
+
+{% block content %}
+{% if not training %}
+<section class="card">
+  <div class="alert-box">
+    <strong>Training history not yet available.</strong>
+    Run <span class="code-inline">python train.py</span> in your project directory to train both the MLP baseline and CNN model and generate training curves.
+  </div>
+</section>
+{% else %}
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Epochs &amp; Batch Size</div>
+    <div class="kpi-value">{{ training.config.epochs }} / {{ training.config.batch_size }}</div>
+    <div class="kpi-sub">Seed: {{ training.config.seed }} &middot; Device: {{ training.device }}</div>
+  </div>
+  <div class="kpi-card sky">
+    <div class="kpi-label">Optimizer &amp; Loss</div>
+    <div class="kpi-value">{{ training.config.optimizer }}</div>
+    <div class="kpi-sub">{{ training.config.loss_function }} (lr={{ training.config.learning_rate }})</div>
+  </div>
+  {% if training.models.cnn %}
+  <div class="kpi-card mint">
+    <div class="kpi-label">CNN Best Val Accuracy</div>
+    <div class="kpi-value">{{ training.models.cnn.best_val_acc }}%</div>
+    <div class="kpi-sub">Epoch {{ training.models.cnn.best_epoch }} &middot; {{ training.models.cnn.duration_seconds }}s</div>
+  </div>
+  {% endif %}
+  {% if training.models.mlp %}
+  <div class="kpi-card amber">
+    <div class="kpi-label">MLP Best Val Accuracy</div>
+    <div class="kpi-value">{{ training.models.mlp.best_val_acc }}%</div>
+    <div class="kpi-sub">Epoch {{ training.models.mlp.best_epoch }} &middot; {{ training.models.mlp.duration_seconds }}s</div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Training vs. Validation Accuracy (Interactive)</div>
+        <div class="card-subtitle">Epoch-wise accuracy progression</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="trainAccChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Training vs. Validation Loss (Interactive)</div>
+        <div class="card-subtitle">Cross-Entropy loss per epoch</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="trainLossChart"></canvas>
+    </div>
+  </div>
+</section>
+
+{% if charts.comparison %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">MLP Baseline vs. CNN Performance Comparison</div>
+      <div class="card-subtitle">Saved Matplotlib visualization in <span class="code-inline">static/charts/mlp_vs_cnn_comparison.png</span></div>
+    </div>
+  </div>
+  <img src="{{ url_for('static', filename='charts/mlp_vs_cnn_comparison.png') }}" alt="MLP vs CNN Comparison" class="chart-img" style="max-width:720px;" />
+</section>
+{% endif %}
+
+{% if training.models.cnn %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">CNN Epoch-Wise Training Log</div>
+      <div class="card-subtitle">Recorded on {{ training.timestamp }}</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Epoch</th>
+          <th>Train Loss</th>
+          <th>Train Accuracy</th>
+          <th>Validation Loss</th>
+          <th>Validation Accuracy</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in range(training.models.cnn.history.train_loss | length) %}
+        <tr>
+          <td><strong>{{ i + 1 }}</strong></td>
+          <td>{{ training.models.cnn.history.train_loss[i] }}</td>
+          <td>{{ training.models.cnn.history.train_acc[i] }}%</td>
+          <td>{{ training.models.cnn.history.valid_loss[i] }}</td>
+          <td><strong>{{ training.models.cnn.history.valid_acc[i] }}%</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if training %}
+<script>
+  const modelsData = {{ training.models | tojson }};
+  renderTrainingHistoryCharts("trainAccChart", "trainLossChart", modelsData);
+</script>
+{% endif %}
+{% endblock %}
+

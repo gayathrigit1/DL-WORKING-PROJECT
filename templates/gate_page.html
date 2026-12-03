@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ gate.name }}{% endblock %}
+{% block page_heading %}{{ gate.name }}{% endblock %}
+{% block page_subheading %}Source: <span class="code-inline">{{ gate.source_file }}</span> &middot; Activation: {{ gate.activation }}{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <div class="kpi-card mint colorful-3">
+    <div class="kpi-label">Accuracy</div>
+    <div class="kpi-value">{{ gate.accuracy }}%</div>
+    <div class="kpi-sub">{{ gate.correct_count }} / 4 patterns correct</div>
+  </div>
+  <div class="kpi-card sky colorful-2">
+    <div class="kpi-label">Epochs &amp; LR</div>
+    <div class="kpi-value">{{ gate.epochs_run }}</div>
+    <div class="kpi-sub">Learning rate: {{ gate.learning_rate }}</div>
+  </div>
+  <div class="kpi-card colorful-1">
+    <div class="kpi-label">Final Loss / Errors</div>
+    <div class="kpi-value">{{ gate.final_loss }}</div>
+    <div class="kpi-sub">{% if gate.converged_epoch %}Converged at epoch {{ gate.converged_epoch }}{% else %}Completed {{ gate.epochs_run }} epochs{% endif %}</div>
+  </div>
+  <div class="kpi-card amber colorful-4">
+    <div class="kpi-label">Parameters</div>
+    {% if gate.weights %}
+      <div class="kpi-value">3</div>
+      <div class="kpi-sub">w1={{ gate.weights.w1 }}, w2={{ gate.weights.w2 }}, b={{ gate.weights.bias }}</div>
+    {% else %}
+      <div class="kpi-value">{{ gate.parameter_count }}</div>
+      <div class="kpi-sub">2 &rarr; 4 (Sigmoid) &rarr; 1</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Truth Table &amp; Model Predictions</div>
+        <div class="card-subtitle">Exact outputs computed from <span class="code-inline">{{ gate.source_file }}</span></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>x<sub>1</sub></th>
+            <th>x<sub>2</sub></th>
+            <th>Target</th>
+            <th>Prediction</th>
+            <th>Probability / Net</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in gate.truth_table %}
+          <tr>
+            <td><strong>{{ row.x1 }}</strong></td>
+            <td><strong>{{ row.x2 }}</strong></td>
+            <td>{{ row.target }}</td>
+            <td><span class="badge-soft {% if row.correct %}badge-success{% else %}badge-danger{% endif %}">{{ row.prediction }}</span></td>
+            <td>{% if row.net is defined %}net={{ row.net }}{% else %}{{ (row.probability * 100) | round(2) }}%{% endif %}</td>
+            <td>{% if row.correct %}Correct{% else %}Incorrect{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <div class="card-header">
+      <div style="text-align:left;">
+        <div class="card-title">2D Decision Boundary</div>
+        <div class="card-subtitle">Purple = Class 1 &middot; Lavender = Class 0</div>
+      </div>
+    </div>
+    <canvas id="singleBoundary" width="260" height="260" style="border-radius:14px; border:1px solid var(--border-soft);"></canvas>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Training Convergence Curve</div>
+      <div class="card-subtitle">Errors / Binary Cross-Entropy Loss over epochs</div>
+    </div>
+  </div>
+  <div class="chart-box" style="height:280px;">
+    <canvas id="singleLossChart"></canvas>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const gate = {{ gate | tojson }};
+  const canvas = document.getElementById("singleBoundary");
+  if (canvas && gate.grid_probs) {
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const n = gate.grid_probs.length;
+    const cell = size / n;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const p = gate.grid_probs[i][j];
+        const r = Math.round(245 - p * (245 - 109));
+        const g = Math.round(243 - p * (243 - 40));
+        const b = Math.round(255 - p * (255 - 217));
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.fillRect(i * cell, (n - 1 - j) * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+    const toPx = (v) => ((v - (-0.2)) / 1.4) * size;
+    gate.truth_table.forEach((pt) => {
+      const cx = toPx(pt.x1);
+      const cy = size - toPx(pt.x2);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.fillStyle = pt.target === 1 ? "#10b981" : "#f43f5e";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      ctx.fillStyle = "#1e1b4b";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`(${pt.x1},${pt.x2})`, cx + 11, cy + 4);
+    });
+  }
+
+  const lctx = document.getElementById("singleLossChart");
+  if (lctx && gate.loss_history) {
+    new Chart(lctx, {
+      type: "line",
+      data: {
+        datasets: [{
+          label: "Loss / Errors",
+          data: gate.loss_history.map((d) => ({ x: d.epoch, y: d.loss })),
+          borderColor: "#6d28d9",
+          backgroundColor: "rgba(109, 40, 217, 0.12)",
+          fill: true,
+          tension: 0.25,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { type: "linear", title: { display: true, text: "Epoch" } },
+          y: { beginAtZero: true, title: { display: true, text: "Loss / Errors" } },
+        },
+      },
+    });
+  }
+</script>
+{% endblock %}

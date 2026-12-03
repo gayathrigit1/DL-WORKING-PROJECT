@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Preprocessing{% endblock %}
+{% block page_heading %}Image Preprocessing Pipeline{% endblock %}
+{% block page_subheading %}Consistent tensor formatting, normalization, and batch loading via <span class="code-inline">preprocess.py</span>{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Target Input Size</div>
+    <div class="kpi-value">{{ prep_config.image_size }}&times;{{ prep_config.image_size }}</div>
+    <div class="kpi-sub">Consistent spatial dimensions</div>
+  </div>
+  <div class="kpi-card sky">
+    <div class="kpi-label">Tensor Shape</div>
+    <div class="kpi-value">({{ prep_config.input_shape | join(', ') }})</div>
+    <div class="kpi-sub">Channels &times; Height &times; Width</div>
+  </div>
+  <div class="kpi-card mint">
+    <div class="kpi-label">Color Space</div>
+    <div class="kpi-value">{{ prep_config.color_mode }}</div>
+    <div class="kpi-sub">3-channel enforcement</div>
+  </div>
+  <div class="kpi-card amber">
+    <div class="kpi-label">Normalization</div>
+    <div class="kpi-value">Channel-Wise</div>
+    <div class="kpi-sub">Mean {{ prep_config.normalization_mean }}</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Step-by-Step Preprocessing Explanation</div>
+      <div class="card-subtitle">Why each transformation is essential for PyTorch deep learning models</div>
+    </div>
+    <span class="badge-soft">6 Pipeline Steps</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>PyTorch / PIL Operation</th>
+          <th>Educational Explanation (Why It Is Necessary)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in prep_config.steps %}
+        <tr>
+          <td style="font-weight:700; white-space:nowrap;">{{ item.step }}</td>
+          <td><span class="code-inline">{{ item.operation }}</span></td>
+          <td>{{ item.why }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Sample Input Images Before Tensor Conversion</div>
+      <div class="card-subtitle">Original 224&times;224 RGB JPEGs resized to {{ prep_config.image_size }}&times;{{ prep_config.image_size }} during loading</div>
+    </div>
+  </div>
+  <div class="sample-grid">
+    {% for item in samples %}
+    <div class="sample-card">
+      <img src="{{ item.image_url }}" alt="{{ item.class_name }}" />
+      <div class="sample-info">
+        <div class="sample-label">{{ item.class_name }}</div>
+        <div class="sample-meta">Raw: {{ item.width }}&times;{{ item.height }} &rarr; {{ prep_config.image_size }}&times;{{ prep_config.image_size }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+

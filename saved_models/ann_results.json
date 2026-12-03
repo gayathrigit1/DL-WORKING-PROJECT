@@ -1,0 +1,304 @@
+{
+  "timestamp": "2026-12-03 20:37:28",
+  "model_name": "ann",
+  "architecture": "3-Hidden-Layer ANN (12288 -> 512 -> 256 -> 128 -> 10, BatchNorm + Dropout)",
+  "parameters": {
+    "total": 6459274
+  },
+  "config": {
+    "epochs": 15,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "image_size": 64,
+    "optimizer": "Adam",
+    "loss_function": "CrossEntropyLoss",
+    "seed": 42
+  },
+  "class_names": [
+    "almonds",
+    "brazil nuts",
+    "cashews",
+    "coconut",
+    "hazelnuts",
+    "macadamia",
+    "pecans",
+    "pine nuts",
+    "pistachios",
+    "walnuts"
+  ],
+  "best_epoch": 12,
+  "best_val_acc": 28.0,
+  "final_train_acc": 31.73,
+  "duration_seconds": 96.31,
+  "test_loss": 2.0937,
+  "test_accuracy": 26.0,
+  "correct_predictions": 13,
+  "test_samples": 50,
+  "history": {
+    "train_loss": [
+      2.3143,
+      2.2454,
+      2.2044,
+      2.1699,
+      2.1364,
+      2.0899,
+      2.0451,
+      2.0143,
+      2.003,
+      1.9676,
+      1.945,
+      1.9618,
+      1.9243,
+      1.8868,
+      1.8735
+    ],
+    "valid_loss": [
+      2.165,
+      2.1605,
+      2.1626,
+      2.0966,
+      2.0924,
+      2.037,
+      2.0067,
+      1.9769,
+      1.9676,
+      2.0705,
+      2.0296,
+      1.9353,
+      2.0519,
+      2.0324,
+      2.0732
+    ],
+    "train_acc": [
+      14.53,
+      17.45,
+      18.74,
+      21.75,
+      22.27,
+      24.51,
+      25.45,
+      26.57,
+      26.05,
+      28.98,
+      30.52,
+      29.58,
+      29.58,
+      30.61,
+      31.73
+    ],
+    "valid_acc": [
+      22.0,
+      14.0,
+      14.0,
+      18.0,
+      18.0,
+      24.0,
+      22.0,
+      24.0,
+      24.0,
+      18.0,
+      18.0,
+      28.0,
+      20.0,
+      16.0,
+      26.0
+    ]
+  },
+  "confusion_matrix": [
+    [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      2,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      2,
+      1,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      2,
+      0,
+      0,
+      0
+    ]
+  ],
+  "classification_report": {
+    "almonds": {
+      "precision": 0.3333333333333333,
+      "recall": 0.2,
+      "f1-score": 0.25,
+      "support": 5.0
+    },
+    "brazil nuts": {
+      "precision": 0.16666666666666666,
+      "recall": 0.2,
+      "f1-score": 0.18181818181818182,
+      "support": 5.0
+    },
+    "cashews": {
+      "precision": 0.5,
+      "recall": 0.2,
+      "f1-score": 0.2857142857142857,
+      "support": 5.0
+    },
+    "coconut": {
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1-score": 0.6666666666666666,
+      "support": 5.0
+    },
+    "hazelnuts": {
+      "precision": 0.2222222222222222,
+      "recall": 0.4,
+      "f1-score": 0.2857142857142857,
+      "support": 5.0
+    },
+    "macadamia": {
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1-score": 0.3333333333333333,
+      "support": 5.0
+    },
+    "pecans": {
+      "precision": 0.16666666666666666,
+      "recall": 0.4,
+      "f1-score": 0.23529411764705882,
+      "support": 5.0
+    },
+    "pine nuts": {
+      "precision": 0.1111111111111111,
+      "recall": 0.2,
+      "f1-score": 0.14285714285714285,
+      "support": 5.0
+    },
+    "pistachios": {
+      "precision": 0.5,
+      "recall": 0.2,
+      "f1-score": 0.2857142857142857,
+      "support": 5.0
+    },
+    "walnuts": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 5.0
+    },
+    "accuracy": 0.26,
+    "macro avg": {
+      "precision": 0.375,
+      "recall": 0.26000000000000006,
+      "f1-score": 0.2667112299465241,
+      "support": 50.0
+    },
+    "weighted avg": {
+      "precision": 0.375,
+      "recall": 0.26,
+      "f1-score": 0.266711229946524,
+      "support": 50.0
+    }
+  }
+}

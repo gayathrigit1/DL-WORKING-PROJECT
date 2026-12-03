@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Model Architecture{% endblock %}
+{% block page_heading %}Deep Learning Model Architectures{% endblock %}
+{% block page_subheading %}Baseline MLP vs. Main Convolutional Neural Network (PyTorch){% endblock %}
+
+{% block content %}
+<section class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">{{ arch_info.mlp.name }}</div>
+        <div class="card-subtitle">Baseline fully connected network for comparison</div>
+      </div>
+      <span class="badge-soft">{{ "{:,}".format(arch_info.mlp.parameters.total) }} Params</span>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">
+      Flattens the 3&times;{{ arch_info.input_shape[1] }}&times;{{ arch_info.input_shape[2] }} image into a
+      1D vector of <strong>{{ "{:,}".format(arch_info.input_shape[0] * arch_info.input_shape[1] * arch_info.input_shape[2]) }}</strong>
+      features, followed by Linear + ReLU + Dropout layers. Because flattening discards 2D spatial neighborhoods,
+      the MLP requires ~17.5&times; more parameters than the CNN and is sensitive to object position.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Output Shape</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in arch_info.mlp.layers %}
+          <tr>
+            <td style="font-weight:600;">{{ l.layer }}</td>
+            <td><span class="code-inline">{{ l.output_shape }}</span></td>
+            <td>{{ l.purpose }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">{{ arch_info.cnn.name }}</div>
+        <div class="card-subtitle">4-block spatial feature extractor + classifier head</div>
+      </div>
+      <span class="badge-soft badge-success">{{ "{:,}".format(arch_info.cnn.parameters.total) }} Params</span>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">
+      Uses 3&times;3 convolutions with BatchNorm2d, ReLU, and 2&times;2 MaxPooling to extract hierarchical
+      visual features (edges &rarr; shell textures &rarr; nut shapes), followed by AdaptiveAvgPool2d and
+      a regularized fully connected classifier outputting <strong>{{ arch_info.num_classes }}</strong> classes.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Output Shape</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in arch_info.cnn.layers %}
+          <tr>
+            <td style="font-weight:600;">{{ l.layer }}</td>
+            <td><span class="code-inline">{{ l.output_shape }}</span></td>
+            <td>{{ l.purpose }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

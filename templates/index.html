@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block page_heading %}Tree Nuts Image Classification Using Deep Learning{% endblock %}
+{% block page_subheading %}Colourful Deep Learning Studio &middot; ANN, MLP, CNN &amp; ResNet18{% endblock %}
+
+{% block content %}
+<!-- Vibrant Gradient Hero Banner with Real 10-Nut Collage -->
+<section class="hero-banner">
+  <div>
+    <div class="hero-title">Tree Nuts Image Classification Using Deep Learning</div>
+    <p class="hero-desc">
+      Explore <strong>{{ "{:,}".format(summary.total_images_found) }}</strong> real RGB nut images across
+      <strong>{{ summary.number_of_classes }}</strong> species, study foundational logic gates
+      (<strong>Perceptron AND / OR</strong> &amp; <strong>MLP XOR</strong>), and compare
+      <strong>ANN</strong>, <strong>MLP</strong>, <strong>CNN</strong>, and <strong>ResNet18</strong> models.
+    </p>
+    <div class="hero-pills">
+      <a href="{{ url_for('ann_page') }}" class="hero-pill">ANN Classification</a>
+      <a href="{{ url_for('mlp_page') }}" class="hero-pill">MLP Classification</a>
+      <a href="{{ url_for('cnn_page') }}" class="hero-pill">CNN Classification</a>
+      <a href="{{ url_for('resnet_page') }}" class="hero-pill">ResNet18 Transfer Learning</a>
+      <a href="{{ url_for('comparison_page') }}" class="hero-pill">Model Comparison &rarr;</a>
+    </div>
+  </div>
+  <div class="hero-collage">
+    {% for item in samples %}
+    <img src="{{ item.image_url }}" alt="{{ item.class_name }}" title="{{ item.class_name | title }}" />
+    {% endfor %}
+  </div>
+</section>
+
+<!-- All 10 Tree Nut Categories (Actual Dataset Images) -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">All 10 Tree Nut Categories</div>
+      <div class="card-subtitle">Real sample images loaded directly from your dataset folders</div>
+    </div>
+    <a href="{{ url_for('dataset_info') }}" class="badge-soft">View Dataset Overview &rarr;</a>
+  </div>
+  <div class="nut-gallery-grid">
+    {% for item in samples %}
+    {% set row = summary.class_overview[loop.index0] %}
+    <div class="nut-card">
+      <img src="{{ item.image_url }}" alt="{{ item.class_name }}" loading="lazy" />
+      <div class="nut-card-body">
+        <div class="nut-card-title">{{ item.class_name }}</div>
+        <div class="nut-card-sub">{{ row.total }} images ({{ row.train }} train &middot; {{ row.test }} test)</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Colourful Summary KPI Cards -->
+<section class="kpi-grid">
+  <div class="kpi-card colorful-1">
+    <div class="kpi-label">Total Images</div>
+    <div class="kpi-value">{{ "{:,}".format(summary.total_images_found) }}</div>
+    <div class="kpi-sub">{{ summary.total_readable_images }} readable &middot; {{ summary.total_unreadable_images }} errors</div>
+  </div>
+  <div class="kpi-card sky colorful-2">
+    <div class="kpi-label">Nut Categories</div>
+    <div class="kpi-value">{{ summary.number_of_classes }}</div>
+    <div class="kpi-sub">100% JPEG &middot; RGB</div>
+  </div>
+  <div class="kpi-card mint colorful-3">
+    <div class="kpi-label">Training Images</div>
+    <div class="kpi-value">{{ "{:,}".format(summary.splits.train.image_count_found) }}</div>
+    <div class="kpi-sub">{{ summary.split_percentages.train }}% of dataset</div>
+  </div>
+  <div class="kpi-card amber colorful-4">
+    <div class="kpi-label">Valid / Test Split</div>
+    <div class="kpi-value">{{ summary.splits.valid.image_count_found }} / {{ summary.splits.test.image_count_found }}</div>
+    <div class="kpi-sub">5 images per class each</div>
+  </div>
+</section>
+
+<!-- Class Distribution Chart & Folder Tree -->
+<section class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Class Distribution Across Splits</div>
+        <div class="card-subtitle">Interactive Chart.js breakdown per nut species</div>
+      </div>
+      <span class="badge-soft">{{ summary.class_balance.balance_assessment }} ({{ summary.class_balance.largest_to_smallest_ratio }}&times;)</span>
+    </div>
+    <div class="chart-box">
+      <canvas id="classDistChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Dataset Folder Structure</div>
+        <div class="card-subtitle">Live directory hierarchy from disk</div>
+      </div>
+      <span class="badge-soft">{{ folder_tree.splits | length }} Splits</span>
+    </div>
+    <div class="folder-tree">
+      <div class="tree-root">{{ folder_tree.name }}/</div>
+      {% for split in folder_tree.splits %}
+      <div class="tree-split">
+        <div class="tree-split-name">├── {{ split.name }}/ ({{ split.total_images }} images)</div>
+        <div class="tree-class-list">
+          {% for cls in split.classes %}
+          <div class="tree-class-item">
+            <span>{{ cls.name }}/</span>
+            <span class="tree-count">{{ cls.count }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Perceptron (AND / OR) & MLP_XOR Truth Tables -->
+{% if gates %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Perceptron (AND / OR) &amp; MLP_XOR Truth Tables</div>
+      <div class="card-subtitle">
+        Live results from <span class="code-inline">Perceptron_AND.py</span>,
+        <span class="code-inline">Perceptron_OR.py</span>, and
+        <span class="code-inline">MLP_XOR.py</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="{{ url_for('perceptron_and_page') }}" class="badge-soft">AND &rarr;</a>
+      <a href="{{ url_for('perceptron_or_page') }}" class="badge-soft">OR &rarr;</a>
+      <a href="{{ url_for('mlp_xor_page') }}" class="badge-soft">MLP (XOR) &rarr;</a>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div style="background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%); border:1px solid #a7f3d0; border-radius:14px; padding:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">Perceptron AND</strong>
+        <span class="badge-soft badge-success">{{ gates.perceptron_and.accuracy }}%</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+        Converged epoch <strong>{{ gates.perceptron_and.converged_epoch }}</strong> &middot;
+        w=[{{ gates.perceptron_and.weights.w1 }}, {{ gates.perceptron_and.weights.w2 }}], b={{ gates.perceptron_and.weights.bias }}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Input</th><th>Target</th><th>Pred</th></tr></thead>
+          <tbody>
+            {% for r in gates.perceptron_and.truth_table %}
+            <tr>
+              <td>({{ r.x1 }}, {{ r.x2 }})</td>
+              <td>{{ r.target }}</td>
+              <td><span class="badge-soft badge-success">{{ r.prediction }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#ffffff 0%,#e0f2fe 100%); border:1px solid #bae6fd; border-radius:14px; padding:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">Perceptron OR</strong>
+        <span class="badge-soft badge-success">{{ gates.perceptron_or.accuracy }}%</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+        Converged epoch <strong>{{ gates.perceptron_or.converged_epoch }}</strong> &middot;
+        w=[{{ gates.perceptron_or.weights.w1 }}, {{ gates.perceptron_or.weights.w2 }}], b={{ gates.perceptron_or.weights.bias }}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Input</th><th>Target</th><th>Pred</th></tr></thead>
+          <tbody>
+            {% for r in gates.perceptron_or.truth_table %}
+            <tr>
+              <td>({{ r.x1 }}, {{ r.x2 }})</td>
+              <td>{{ r.target }}</td>
+              <td><span class="badge-soft badge-success">{{ r.prediction }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#ffffff 0%,#f3e8ff 100%); border:1px solid #ddd6fe; border-radius:14px; padding:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">MLP_XOR (2&rarr;4&rarr;1)</strong>
+        <span class="badge-soft badge-success">{{ gates.mlp_xor.accuracy }}%</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+        {{ gates.mlp_xor.epochs_run }} epochs (Sigmoid, lr={{ gates.mlp_xor.learning_rate }}) &middot;
+        Loss: <strong>{{ gates.mlp_xor.final_loss }}</strong>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Input</th><th>Target</th><th>Pred (Prob)</th></tr></thead>
+          <tbody>
+            {% for r in gates.mlp_xor.truth_table %}
+            <tr>
+              <td>({{ r.x1 }}, {{ r.x2 }})</td>
+              <td>{{ r.target }}</td>
+              <td><span class="badge-soft badge-success">{{ r.prediction }}</span> <span style="font-size:0.75rem; color:var(--text-muted);">({{ r.probability }})</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const classOverview = {{ summary.class_overview | tojson }};
+  renderClassDistributionChart("classDistChart", classOverview);
+</script>
+{% endblock %}

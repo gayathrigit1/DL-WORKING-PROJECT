@@ -1,0 +1,270 @@
+{
+  "timestamp": "2026-12-03 20:44:40",
+  "model_name": "resnet",
+  "architecture": "ResNet18 Transfer Learning (ImageNet Pretrained)",
+  "pretrained_used": true,
+  "parameters": {
+    "total": 11181642,
+    "trainable": 8398858
+  },
+  "config": {
+    "epochs": 6,
+    "batch_size": 32,
+    "learning_rate": 0.0005,
+    "image_size": 224,
+    "optimizer": "Adam",
+    "loss_function": "CrossEntropyLoss",
+    "seed": 42
+  },
+  "class_names": [
+    "almonds",
+    "brazil nuts",
+    "cashews",
+    "coconut",
+    "hazelnuts",
+    "macadamia",
+    "pecans",
+    "pine nuts",
+    "pistachios",
+    "walnuts"
+  ],
+  "best_epoch": 2,
+  "best_val_acc": 96.0,
+  "final_train_acc": 95.44,
+  "duration_seconds": 403.58,
+  "test_loss": 0.2138,
+  "test_accuracy": 94.0,
+  "correct_predictions": 47,
+  "test_samples": 50,
+  "history": {
+    "train_loss": [
+      1.2107,
+      0.507,
+      0.3338,
+      0.2758,
+      0.2063,
+      0.1653
+    ],
+    "valid_loss": [
+      0.1959,
+      0.1205,
+      0.1751,
+      0.3637,
+      0.2358,
+      0.242
+    ],
+    "train_acc": [
+      60.96,
+      84.01,
+      89.6,
+      91.75,
+      94.07,
+      95.44
+    ],
+    "valid_acc": [
+      88.0,
+      96.0,
+      96.0,
+      92.0,
+      94.0,
+      90.0
+    ]
+  },
+  "confusion_matrix": [
+    [
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      4
+    ]
+  ],
+  "classification_report": {
+    "almonds": {
+      "precision": 0.7142857142857143,
+      "recall": 1.0,
+      "f1-score": 0.8333333333333334,
+      "support": 5.0
+    },
+    "brazil nuts": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1-score": 0.8888888888888888,
+      "support": 5.0
+    },
+    "cashews": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "coconut": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "hazelnuts": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1-score": 0.8888888888888888,
+      "support": 5.0
+    },
+    "macadamia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "pecans": {
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1-score": 0.9090909090909091,
+      "support": 5.0
+    },
+    "pine nuts": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "pistachios": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "walnuts": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1-score": 0.8888888888888888,
+      "support": 5.0
+    },
+    "accuracy": 0.94,
+    "macro avg": {
+      "precision": 0.9547619047619047,
+      "recall": 0.9400000000000001,
+      "f1-score": 0.940909090909091,
+      "support": 50.0
+    },
+    "weighted avg": {
+      "precision": 0.9547619047619048,
+      "recall": 0.94,
+      "f1-score": 0.9409090909090909,
+      "support": 50.0
+    }
+  }
+}
